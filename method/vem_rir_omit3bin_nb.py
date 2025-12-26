@@ -115,10 +115,6 @@ class VEM:
         # invfilter=self.apply_ramp(invfilter, ramp_percent=5)
         
         self.sinesweep = pad(torch.from_numpy(sinesweep).float(),(512,512))
-        
-        sf.write('/mnt/inspurfs/home/wangpengyu/VINP-final/sinesweep.wav', self.sinesweep.numpy().squeeze(), self.sr)
-        # exit()
-        
         self.invfilter = pad(torch.from_numpy(invfilter).float(),(512,512))
         
         # self.sinesweep=torch.zeros([32000])

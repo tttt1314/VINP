@@ -3,7 +3,7 @@
 
 import torch
 import os
-import torchaudio
+import soundfile as sf
 from pathlib import Path
 from typing import Tuple
 
@@ -20,14 +20,18 @@ def load_wav(filename: str, sr_target: int = 16000) -> torch.Tensor:
     """
     wav_path = Path(filename)
     assert wav_path.exists(), f"'{wav_path}' does not exist"
-    wav_info = torchaudio.info(wav_path, backend="soundfile")
-    sr_raw = wav_info.sample_rate
-    n_ch = wav_info.num_channels
-    num_frames = wav_info.num_frames
+
+    # Use soundfile for reading audio (torchaudio.info removed in newer versions)
+    wav_info = sf.info(wav_path)
+    sr_raw = wav_info.samplerate
+    n_ch = wav_info.channels
+
     assert sr_raw == sr_target, "sample rate not match"
     assert n_ch == 1, "1-ch supported"
-    wav, _ = torchaudio.load(wav_path, channels_first=True)
-    wav = wav.squeeze()
+
+    # Load with soundfile and convert to torch tensor
+    wav_np, _ = sf.read(wav_path, dtype='float32')
+    wav = torch.from_numpy(wav_np)
 
     return wav
 
@@ -48,8 +52,10 @@ def save_wav(wav: torch.Tensor, filename: str, sr: int = 16000) -> None:
 
     os.makedirs(filename.parent, exist_ok=True)
     if wav.ndim == 1:
-        wav = wav.unsqueeze(0)
-    torchaudio.save(filename, wav.cpu(), sr, backend="soundfile")
+        wav_np = wav.cpu().numpy()
+    else:
+        wav_np = wav.squeeze(0).cpu().numpy()
+    sf.write(filename, wav_np, sr)
 
     return None
 

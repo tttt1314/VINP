@@ -1,0 +1,58 @@
+[project]
+name = "vinp"
+version = "0.1.0"
+description = "Variational Bayesian Inference with Neural speech Prior for speech dereverberation and blind RIR identification"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # Core inference dependencies
+    "torch>=2.7.0",
+    "torchaudio>=2.7.0",
+    "numpy>=1.24.4,<2.0.0",
+    "scipy>=1.10.0",
+    "toml>=0.10.2",
+    "tqdm>=4.63.0",
+    "jsonargparse>=4.34.1",
+    "einops>=0.8.1",
+    "PyYAML>=6.0.2",
+    "soundfile>=0.12.1",
+    "librosa>=0.10.0",
+    # Model dependencies (mamba requires separate install with --no-build-isolation)
+    # "causal_conv1d>=1.4.0",
+    # "mamba_ssm>=2.2.2",
+    "pytorch_lightning>=2.1.3",
+    "ema_pytorch>=0.7.6",
+    "torchinfo>=1.6.3",
+    # CLI tool
+    "inquirer>=3.4.0",
+    # Utilities
+    "packaging>=24.0",
+    "filelock>=3.0.0",
+    "numba>=0.60.0",
+    # Speech quality evaluation
+    "pesq>=0.0.4",
+    "pystoi>=0.4.1",
+    "matplotlib>=3.10.8",
+]
+
+[tool.uv]
+extra-index-url = ["https://download.pytorch.org/whl/nightly/cu128"]
+index-strategy = "unsafe-best-match"
+
+
+[tool.uv.sources]
+torch = { index = "pytorch-nightly" }
+torchaudio = { index = "pytorch-nightly" }
+
+[[tool.uv.index]]
+name = "pytorch-nightly"
+url = "https://download.pytorch.org/whl/nightly/cu128"
+explicit = true
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["acoustics", "dataset", "method", "model", "trainer_inferencer", "tools"]
+py-modules = ["train", "enhance_rir_avg", "estimate_T60_DRR"]
